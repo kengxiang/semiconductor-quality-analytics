@@ -1,0 +1,70 @@
+EVALUATE
+VAR LineC = TREATAS({"Line C"}, 'dim_line (2)'[line_name])
+VAR LineD = TREATAS({"Line D"}, 'dim_line (2)'[line_name])
+VAR IGBT = TREATAS({"IGBT"}, 'dim_product (3)'[product_family])
+VAR Night = TREATAS({"Night"}, lots[shift])
+VAR March = TREATAS({"2026-03"}, 'Date'[YearMonth])
+VAR ReceiptMarch = TREATAS({"2026-03"}, 'ComplaintDate'[YearMonth])
+VAR EmptyDay = TREATAS({DATE(2026, 3, 1)}, 'Date'[Date])
+VAR OpenCases = TREATAS({"Open"}, 'customer_complaints (2)'[status])
+VAR ClosedCases = TREATAS({"Closed"}, 'customer_complaints (2)'[status])
+VAR Solder = TREATAS({"D04"}, 'dim_defect (2)'[defect_code])
+RETURN
+    UNION(
+        ROW("Check", "01 Production totals", "Pass",
+            [Units Tested] = 9490130 && [Units Failed] = 142391),
+        ROW("Check", "02 Yield and weighted target", "Pass",
+            ABS([Yield %] - 0.9849958852) < 0.000001
+            && ABS([Target Yield %] - 0.9830955140) < 0.000001
+            && ABS([Yield vs Target (pp)] - 0.19003712) < 0.00001),
+        ROW("Check", "03 Failed-unit DPPM", "Pass", ABS([DPPM] - 15004.1148) < 0.001),
+        ROW("Check", "04 Line C", "Pass",
+            CALCULATE([Units Tested], LineC) = 1590737
+            && ABS(CALCULATE([Yield vs Target (pp)], LineC) + 0.165601) < 0.00001
+            && CALCULATE([Yield Gap Color], LineC) = "#D9534F"),
+        ROW("Check", "05 IGBT", "Pass",
+            CALCULATE([Units Failed], IGBT) = 51560
+            && ABS(CALCULATE([Target Yield %], IGBT) - 0.97750868) < 0.000001),
+        ROW("Check", "06 Night shift", "Pass", CALCULATE([Units Tested], Night) = 4262023),
+        ROW("Check", "07 Test month and MoM", "Pass",
+            CALCULATE([Units Tested], March) = 459800
+            && ABS(CALCULATE([Yield Previous Month %], March) - 0.984568997) < 0.000001
+            && ABS(CALCULATE([Yield MoM Change (pp)], March) + 0.238979) < 0.00001),
+        ROW("Check", "08 Defect count and threshold", "Pass",
+            [Defect Count] = 142391 && [Pareto 80% Reference] = 0.8),
+        ROW("Check", "09 Solder defects per million", "Pass",
+            CALCULATE([Defect Count], Solder) = 24363
+            && CALCULATE([Units Tested], Solder) = 9490130
+            && ABS(CALCULATE([Defect DPPM], Solder) - 2567.1935) < 0.001),
+        ROW("Check", "10 Complaint totals and closure", "Pass",
+            [Complaint Count] = 60 && [Open Complaints] = 16 && [Closed Complaints] = 44
+            && ABS([Avg Days to Close] - 20.63636364) < 0.001),
+        ROW("Check", "11 Receipt month independence", "Pass",
+            CALCULATE([Complaint Count], ReceiptMarch) = 5
+            && CALCULATE([Units Tested], ReceiptMarch) = 9490130),
+        ROW("Check", "12 Open status intersection", "Pass",
+            CALCULATE([Open Complaints], OpenCases) = 16
+            && CALCULATE([Closed Complaints], OpenCases) = 0
+            && ISBLANK(CALCULATE([Avg Days to Close], OpenCases))),
+        ROW("Check", "13 Closed status intersection", "Pass",
+            CALCULATE([Open Complaints], ClosedCases) = 0
+            && CALCULATE([Closed Complaints], ClosedCases) = 44),
+        ROW("Check", "14 Line D zero open", "Pass",
+            CALCULATE([Complaint Count], LineD) = 8
+            && CALCULATE([Open Complaints], LineD) = 0
+            && ABS(CALCULATE([Avg Days to Close], LineD) - 21.125) < 0.001),
+        ROW("Check", "15 Empty slice with prior data", "Pass",
+            ISBLANK(CALCULATE([Yield %], LineD, EmptyDay))
+            && NOT ISBLANK(CALCULATE([Yield Previous Month %], LineD, EmptyDay))
+            && ISBLANK(CALCULATE([Yield MoM Change (pp)], LineD, EmptyDay)))
+    )
+ORDER BY [Check]
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'dim_defect (2)'[defect_name],
+    "Defects", [Defect Count],
+    "Share", [Defect Share %],
+    "Cumulative", [Pareto Cumulative %]
+)
+ORDER BY [Defects] DESC, 'dim_defect (2)'[defect_name]

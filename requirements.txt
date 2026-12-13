@@ -1,0 +1,2 @@
+# Optional for source-to-PBIX cache reconciliation. CSV-only validation uses the standard library.
+pbixray==0.15.5

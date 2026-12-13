@@ -1,0 +1,16 @@
+.release-backup/
+powerbi-baseline.pbix
+powerbi-public.pbix
+RELEASE_REPORT.md
+data/AI_Opportunity_Register_template.csv
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.capture
+*.tmp
+.pbi/
+.vscode/
+Thumbs.db
+.DS_Store

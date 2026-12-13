@@ -1,0 +1,9 @@
+product_id,product_name,product_family,target_yield_pct
+P101,Power MOSFET 600V,Power MOSFET,98.5
+P102,Power MOSFET 650V,Power MOSFET,98.5
+P201,IGBT Module 1200V,IGBT,97.5
+P202,IGBT Discrete 650V,IGBT,98.0
+P301,MCU 32-bit A,Microcontroller,99.0
+P302,MCU 32-bit B,Microcontroller,99.0
+P401,Pressure Sensor S1,Sensor,98.0
+P402,Magnetic Sensor S2,Sensor,98.0

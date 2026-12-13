@@ -1,0 +1,9 @@
+defect_code,defect_name,defect_category
+D01,Wire bond lift,Mechanical
+D02,Die crack,Mechanical
+D03,Mold void,Mechanical
+D04,Solder voids,Mechanical
+D05,Leakage current,Electrical
+D06,Parametric fail,Electrical
+D07,Package chipping,Visual
+D08,Marking error,Visual
